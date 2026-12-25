@@ -1,0 +1,25 @@
+name: Real install
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Install with the public command
+        run: brew install yuanfoudev/tap/xiaozhitiao
+      - name: Draw a card
+        run: |
+          printf '# 周末去河边走走\n\n风很轻，水很慢。\n' > 文章.md
+          for style in 便签 备忘录 深色 渐变 黑曜 青墨; do xiaozhitiao 文章.md --theme "$style" --prefix "$style" > /dev/null; done
+          xiaozhitiao --version
+          shasum out/*
+          [ "$(ls out | wc -l)" -eq 6 ]
+      - run: brew test yuanfoudev/tap/xiaozhitiao
